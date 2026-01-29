@@ -224,3 +224,114 @@ export interface PaginatedResponse<T> {
   pageSize: number;
   totalPages: number;
 }
+
+// API Response wrapper from backend
+export interface ApiResponseWrapper<T> {
+  status: {
+    code: number;
+    message: string;
+    description: string;
+  };
+  data: T;
+}
+
+// API Paginated response from backend
+export interface ApiPageResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+  first: boolean;
+  last: boolean;
+}
+
+// Create/Update Request Types
+export interface CreateFarmerRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  nationalId: string;
+  zone: string;
+  county: string;
+  subCounty: string;
+  ward: string;
+  village: string;
+  bankName?: string;
+  bankAccount?: string;
+}
+
+export interface UpdateFarmerRequest extends Partial<CreateFarmerRequest> {
+  status?: 'ACTIVE' | 'PENDING' | 'FLAGGED' | 'INACTIVE';
+}
+
+export interface CreateParcelRequest {
+  name: string;
+  farmerId: string;
+  area: number;
+  county: string;
+  subCounty: string;
+  variety: string;
+  plantingDate: string;
+  geometry?: {
+    type: string;
+    coordinates: number[][][];
+  };
+}
+
+export interface UpdateParcelRequest extends Partial<CreateParcelRequest> {
+  status?: 'ACTIVE' | 'DORMANT' | 'HARVESTED';
+}
+
+// Map types extended
+export interface CreateMapRequest {
+  name: string;
+  description?: string;
+  isPublic?: boolean;
+  basemapId?: string;
+  center?: [number, number];
+  zoom?: number;
+}
+
+export interface UpdateMapRequest extends Partial<CreateMapRequest> {}
+
+// Farm Input Types
+export interface FarmInput {
+  id: string;
+  parcelId: string;
+  parcelName: string;
+  type: 'FERTILIZER' | 'PESTICIDE' | 'IRRIGATION' | 'OTHER';
+  name: string;
+  quantity: number;
+  unit: string;
+  applicationDate: string;
+  cost?: number;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface CreateFarmInputRequest {
+  parcelId: string;
+  type: 'FERTILIZER' | 'PESTICIDE' | 'IRRIGATION' | 'OTHER';
+  name: string;
+  quantity: number;
+  unit: string;
+  applicationDate: string;
+  cost?: number;
+  notes?: string;
+}
+
+// Dashboard Stats
+export interface DashboardStats {
+  totalFarmers: number;
+  totalParcels: number;
+  totalHectarage: number;
+  activeAlerts: number;
+  atRiskContracts: number;
+  harvestReady: number;
+  predictedYield: number;
+  farmerChange?: number;
+  hectarageChange?: number;
+  yieldChange?: number;
+}

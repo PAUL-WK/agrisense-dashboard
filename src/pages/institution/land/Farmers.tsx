@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { Search, Filter, Plus, Eye, MoreHorizontal, Phone, Mail } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Search, Filter, Plus, Eye, MoreHorizontal, Phone, Mail, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PageHeader, RiskLevelBadge, StatusBadge } from '@/components/shared';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Table,
@@ -19,41 +20,106 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-
-// Mock data
-const mockFarmers = [
-  { id: '1', firstName: 'John', lastName: 'Kamau', phone: '+254712345678', zone: 'Western', fieldsCount: 3, area: 35.2, health: 85, yieldEst: 2800, risk: 'LOW' as const, status: 'ACTIVE' as const },
-  { id: '2', firstName: 'Mary', lastName: 'Wanjiku', phone: '+254723456789', zone: 'Nyanza', fieldsCount: 2, area: 18.5, health: 72, yieldEst: 1480, risk: 'MEDIUM' as const, status: 'ACTIVE' as const },
-  { id: '3', firstName: 'Peter', lastName: 'Otieno', phone: '+254734567890', zone: 'Western', fieldsCount: 4, area: 52.0, health: 45, yieldEst: 3120, risk: 'HIGH' as const, status: 'FLAGGED' as const },
-  { id: '4', firstName: 'Sarah', lastName: 'Achieng', phone: '+254745678901', zone: 'Nyanza', fieldsCount: 1, area: 6.8, health: 88, yieldEst: 544, risk: 'LOW' as const, status: 'PENDING' as const },
-  { id: '5', firstName: 'James', lastName: 'Mwangi', phone: '+254756789012', zone: 'Central', fieldsCount: 5, area: 78.3, health: 65, yieldEst: 6264, risk: 'MEDIUM' as const, status: 'ACTIVE' as const },
-];
-
-const stats = [
-  { label: 'Total Farmers', value: '248' },
-  { label: 'Active Contracts', value: '187' },
-  { label: 'Total Acreage', value: '4,820 ha' },
-  { label: 'High Risk', value: '18' },
-];
+import { useFarmerStore } from '@/stores/farmerStore';
+import { Farmer } from '@/types';
+import { useToast } from '@/hooks/use-toast';
 
 const Farmers = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState('all');
+  const { toast } = useToast();
+  const {
+    farmers,
+    stats,
+    isLoading,
+    error,
+    currentPage,
+    totalPages,
+    totalItems,
+    searchQuery,
+    fetchFarmers,
+    fetchStats,
+    deleteFarmer,
+    setSearchQuery,
+    setPage,
+    setSelectedFarmer,
+  } = useFarmerStore();
 
-  const filteredFarmers = mockFarmers.filter((farmer) => {
-    const matchesSearch =
-      farmer.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      farmer.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      farmer.phone.includes(searchTerm);
-    
-    if (activeTab === 'all') return matchesSearch;
-    return matchesSearch && farmer.status.toLowerCase() === activeTab;
+  const [activeTab, setActiveTab] = useState('all');
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [farmerToDelete, setFarmerToDelete] = useState<Farmer | null>(null);
+  const [localSearch, setLocalSearch] = useState(searchQuery);
+
+  useEffect(() => {
+    fetchFarmers();
+    fetchStats();
+  }, [fetchFarmers, fetchStats]);
+
+  useEffect(() => {
+    if (error) {
+      toast({
+        title: 'Error',
+        description: error,
+        variant: 'destructive',
+      });
+    }
+  }, [error, toast]);
+
+  const handleSearch = () => {
+    setSearchQuery(localSearch);
+    fetchFarmers(0, localSearch);
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    fetchFarmers(newPage);
+  };
+
+  const handleDelete = async () => {
+    if (farmerToDelete) {
+      try {
+        await deleteFarmer(farmerToDelete.id);
+        toast({
+          title: 'Farmer Deleted',
+          description: `${farmerToDelete.firstName} ${farmerToDelete.lastName} has been removed.`,
+        });
+        setDeleteDialogOpen(false);
+        setFarmerToDelete(null);
+      } catch {
+        // Error handled by store
+      }
+    }
+  };
+
+  // Filter farmers by status tab
+  const filteredFarmers = farmers.filter((farmer) => {
+    if (activeTab === 'all') return true;
+    return farmer.status.toLowerCase() === activeTab;
   });
 
   const getInitials = (firstName: string, lastName: string) => {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
   };
+
+  const statsDisplay = [
+    { label: 'Total Farmers', value: stats.total.toLocaleString() },
+    { label: 'Active Contracts', value: stats.active.toLocaleString() },
+    { label: 'Total Acreage', value: `${(stats.total * 20).toLocaleString()} ha` }, // Placeholder calculation
+    { label: 'High Risk', value: stats.highRisk.toLocaleString() },
+  ];
 
   return (
     <div className="space-y-6">
@@ -69,11 +135,20 @@ const Farmers = () => {
 
       {/* Stats Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {stats.map((stat) => (
+        {statsDisplay.map((stat) => (
           <Card key={stat.label}>
             <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-              <p className="text-sm text-muted-foreground">{stat.label}</p>
+              {isLoading ? (
+                <>
+                  <Skeleton className="h-8 w-16 mx-auto mb-1" />
+                  <Skeleton className="h-4 w-20 mx-auto" />
+                </>
+              ) : (
+                <>
+                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                </>
+              )}
             </CardContent>
           </Card>
         ))}
@@ -97,11 +172,15 @@ const Farmers = () => {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
                     placeholder="Search farmers..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    value={localSearch}
+                    onChange={(e) => setLocalSearch(e.target.value)}
+                    onKeyPress={handleKeyPress}
                     className="pl-9"
                   />
                 </div>
+                <Button variant="outline" size="icon" onClick={handleSearch}>
+                  <Search className="w-4 h-4" />
+                </Button>
                 <Button variant="outline" size="icon">
                   <Filter className="w-4 h-4" />
                 </Button>
@@ -110,84 +189,162 @@ const Farmers = () => {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Farmer</TableHead>
-                <TableHead>Zone</TableHead>
-                <TableHead>Fields</TableHead>
-                <TableHead>Area (ha)</TableHead>
-                <TableHead>Health</TableHead>
-                <TableHead>Yield Est.</TableHead>
-                <TableHead>Risk</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredFarmers.map((farmer) => (
-                <TableRow key={farmer.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-9 w-9">
-                        <AvatarFallback className="bg-primary/10 text-primary text-sm">
-                          {getInitials(farmer.firstName, farmer.lastName)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="font-medium">{farmer.firstName} {farmer.lastName}</p>
-                        <p className="text-sm text-muted-foreground">{farmer.phone}</p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>{farmer.zone}</TableCell>
-                  <TableCell>{farmer.fieldsCount}</TableCell>
-                  <TableCell>{farmer.area}</TableCell>
-                  <TableCell>{farmer.health}%</TableCell>
-                  <TableCell>{farmer.yieldEst.toLocaleString()} t</TableCell>
-                  <TableCell>
-                    <RiskLevelBadge level={farmer.risk} />
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge
-                      status={
-                        farmer.status === 'ACTIVE' ? 'success' :
-                        farmer.status === 'PENDING' ? 'warning' :
-                        farmer.status === 'FLAGGED' ? 'danger' : 'neutral'
-                      }
-                      label={farmer.status}
-                    />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
-                          <Eye className="w-4 h-4 mr-2" />
-                          View Profile
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Phone className="w-4 h-4 mr-2" />
-                          Call
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Mail className="w-4 h-4 mr-2" />
-                          Send Message
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
+          {isLoading ? (
+            <div className="space-y-3">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex items-center gap-4">
+                  <Skeleton className="h-12 w-12 rounded-full" />
+                  <Skeleton className="h-10 flex-1" />
+                </div>
               ))}
-            </TableBody>
-          </Table>
+            </div>
+          ) : filteredFarmers.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No farmers found</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {searchQuery ? 'Try a different search term' : 'Register your first farmer to get started'}
+              </p>
+            </div>
+          ) : (
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Farmer</TableHead>
+                    <TableHead>Zone</TableHead>
+                    <TableHead>Fields</TableHead>
+                    <TableHead>Area (ha)</TableHead>
+                    <TableHead>Health</TableHead>
+                    <TableHead>Yield Est.</TableHead>
+                    <TableHead>Risk</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredFarmers.map((farmer) => (
+                    <TableRow key={farmer.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-9 w-9">
+                            <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                              {getInitials(farmer.firstName, farmer.lastName)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <p className="font-medium">{farmer.firstName} {farmer.lastName}</p>
+                            <p className="text-sm text-muted-foreground">{farmer.phone}</p>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>{farmer.zone}</TableCell>
+                      <TableCell>{farmer.fieldsCount}</TableCell>
+                      <TableCell>{farmer.totalArea}</TableCell>
+                      <TableCell>{farmer.healthScore}%</TableCell>
+                      <TableCell>{farmer.yieldEstimate.toLocaleString()} t</TableCell>
+                      <TableCell>
+                        <RiskLevelBadge level={farmer.riskLevel} />
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          status={
+                            farmer.status === 'ACTIVE' ? 'success' :
+                            farmer.status === 'PENDING' ? 'warning' :
+                            farmer.status === 'FLAGGED' ? 'danger' : 'neutral'
+                          }
+                          label={farmer.status}
+                        />
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => setSelectedFarmer(farmer)}>
+                              <Eye className="w-4 h-4 mr-2" />
+                              View Profile
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Phone className="w-4 h-4 mr-2" />
+                              Call
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Mail className="w-4 h-4 mr-2" />
+                              Send Message
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>Edit</DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="text-destructive"
+                              onClick={() => {
+                                setFarmerToDelete(farmer);
+                                setDeleteDialogOpen(true);
+                              }}
+                            >
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+
+              {/* Pagination */}
+              <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                <p className="text-sm text-muted-foreground">
+                  Showing {filteredFarmers.length} of {totalItems} farmers
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 0}
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </Button>
+                  <span className="text-sm">
+                    Page {currentPage + 1} of {totalPages || 1}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage >= totalPages - 1}
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Farmer</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete "{farmerToDelete?.firstName} {farmerToDelete?.lastName}"?
+              This will also remove all associated data. This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDelete}>
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

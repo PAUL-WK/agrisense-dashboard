@@ -23,6 +23,9 @@ import {
   Bell,
   LogOut,
   ChevronDown,
+  Lightbulb,
+  AlertTriangle,
+  Calendar,
 } from 'lucide-react';
 
 interface InstitutionLayoutProps {
@@ -32,17 +35,21 @@ interface InstitutionLayoutProps {
 const navItems = [
   { path: '/institution', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/institution/maps', label: 'Maps', icon: Map },
-  { 
-    path: '/institution/land', 
-    label: 'Land Management', 
+  {
+    path: '/institution/land',
+    label: 'Land Management',
     icon: LandPlot,
     children: [
       { path: '/institution/land/parcels', label: 'Parcels' },
       { path: '/institution/land/farmers', label: 'Farmers' },
     ]
   },
+  { path: '/institution/alerts', label: 'Alerts', icon: AlertTriangle },
+  { path: '/institution/recommendations', label: 'Recommendations', icon: Lightbulb },
+  { path: '/institution/harvest-planning', label: 'Harvest Planning', icon: Calendar },
   { path: '/institution/reports', label: 'Reports', icon: FileText },
   { path: '/institution/settings', label: 'Settings', icon: Settings },
+  { path: '/institution/users', label: 'User Management', icon: Users },
 ];
 
 export const InstitutionLayout = ({ children }: InstitutionLayoutProps) => {
@@ -76,7 +83,7 @@ export const InstitutionLayout = ({ children }: InstitutionLayoutProps) => {
             <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center">
               <Leaf className="w-5 h-5 text-sidebar-primary-foreground" />
             </div>
-            <span className="font-semibold text-lg">Agri-Sense</span>
+            <span className="font-semibold text-lg">SugarSense</span>
           </Link>
         </div>
 

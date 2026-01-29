@@ -1,11 +1,12 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosError } from 'axios';
 import { useAuthStore } from '@/stores/authStore';
 
-// API Base URLs
+// API Base URLs - Local Docker development
 const API_URLS = {
-  accounts: 'https://sugarcane-accounts.onrender.com',
-  gis: 'https://sugarcane-gis-data-manager.onrender.com',
-  ai: 'https://sugarcane-ai-models.onrender.com',
+  accounts: 'http://localhost:8081',
+  gis: 'http://localhost:8082',
+  db: 'http://localhost:8083',
+  ai: 'http://localhost:8084',
 } as const;
 
 // Create axios instance factory
@@ -65,6 +66,7 @@ const createApiInstance = (baseURL: string): AxiosInstance => {
 // API instances
 export const accountsApi = createApiInstance(API_URLS.accounts);
 export const gisApi = createApiInstance(API_URLS.gis);
+export const dbApi = createApiInstance(API_URLS.db);
 export const aiApi = createApiInstance(API_URLS.ai);
 
 // Generic error handler

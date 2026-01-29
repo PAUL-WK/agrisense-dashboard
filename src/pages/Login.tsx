@@ -57,8 +57,8 @@ const Login = () => {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary text-primary-foreground mb-4">
             <Leaf className="w-8 h-8" />
           </div>
-          <h1 className="text-3xl font-bold text-foreground">Agri-Sense</h1>
-          <p className="text-muted-foreground mt-2">Precision Agriculture Dashboard</p>
+          <h1 className="text-3xl font-bold text-foreground">SugarSense</h1>
+          <p className="text-muted-foreground mt-2">Smart Farming, Better Yields</p>
         </div>
 
         {/* Login Card */}
@@ -154,7 +154,7 @@ const Login = () => {
 
         {/* Footer */}
         <p className="text-center text-sm text-muted-foreground mt-8">
-          © 2024 Agri-Sense. Precision Agriculture Platform.
+          © {new Date().getFullYear()} SugarSense. Smart Farming, Better Yields.
         </p>
       </div>
     </div>

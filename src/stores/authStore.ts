@@ -85,7 +85,7 @@ export const useAuthStore = create<AuthState>()(
       setLoading: (loading: boolean) => set({ isLoading: loading }),
     }),
     {
-      name: 'agrisense-auth',
+      name: 'sugarsense-auth',
       partialize: (state) => ({
         user: state.user,
         tokens: state.tokens,

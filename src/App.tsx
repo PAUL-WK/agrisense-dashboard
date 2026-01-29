@@ -18,14 +18,20 @@ import InstitutionDashboard from "@/pages/institution/Dashboard";
 import InstitutionMaps from "@/pages/institution/Maps";
 import Parcels from "@/pages/institution/land/Parcels";
 import Farmers from "@/pages/institution/land/Farmers";
+import InstitutionAlerts from "@/pages/institution/Alerts";
+import InstitutionRecommendations from "@/pages/institution/Recommendations";
+import HarvestPlanning from "@/pages/institution/HarvestPlanning";
 import Reports from "@/pages/institution/Reports";
 import InstitutionSettings from "@/pages/institution/Settings";
+import InstitutionUsers from "@/pages/institution/Users";
 
 // Farmer Pages
 import FarmerDashboard from "@/pages/farmer/Dashboard";
 import FarmerFields from "@/pages/farmer/Fields";
 import FarmerMaps from "@/pages/farmer/Maps";
 import FarmerAlerts from "@/pages/farmer/Alerts";
+import FarmerInputs from "@/pages/farmer/Inputs";
+import FarmerReports from "@/pages/farmer/Reports";
 import FarmerSettings from "@/pages/farmer/Settings";
 
 import NotFound from "@/pages/NotFound";
@@ -35,11 +41,11 @@ const queryClient = new QueryClient();
 // Home redirect based on auth status
 const HomeRedirect = () => {
   const { isAuthenticated, user } = useAuthStore();
-  
+
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
-  
+
   const portal = getPortalType(user?.role);
   return <Navigate to={portal === 'institution' ? '/institution' : '/farmer'} replace />;
 };
@@ -53,7 +59,7 @@ const App = () => (
         <Routes>
           {/* Home redirect */}
           <Route path="/" element={<HomeRedirect />} />
-          
+
           {/* Auth routes */}
           <Route path="/login" element={<Login />} />
 
@@ -99,6 +105,36 @@ const App = () => (
             }
           />
           <Route
+            path="/institution/alerts"
+            element={
+              <ProtectedRoute allowedPortal="institution">
+                <InstitutionLayout>
+                  <InstitutionAlerts />
+                </InstitutionLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/institution/recommendations"
+            element={
+              <ProtectedRoute allowedPortal="institution">
+                <InstitutionLayout>
+                  <InstitutionRecommendations />
+                </InstitutionLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/institution/harvest-planning"
+            element={
+              <ProtectedRoute allowedPortal="institution">
+                <InstitutionLayout>
+                  <HarvestPlanning />
+                </InstitutionLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/institution/reports"
             element={
               <ProtectedRoute allowedPortal="institution">
@@ -114,6 +150,16 @@ const App = () => (
               <ProtectedRoute allowedPortal="institution">
                 <InstitutionLayout>
                   <InstitutionSettings />
+                </InstitutionLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/institution/users"
+            element={
+              <ProtectedRoute allowedPortal="institution">
+                <InstitutionLayout>
+                  <InstitutionUsers />
                 </InstitutionLayout>
               </ProtectedRoute>
             }
@@ -156,6 +202,26 @@ const App = () => (
               <ProtectedRoute allowedPortal="farmer">
                 <FarmerLayout>
                   <FarmerAlerts />
+                </FarmerLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/farmer/inputs"
+            element={
+              <ProtectedRoute allowedPortal="farmer">
+                <FarmerLayout>
+                  <FarmerInputs />
+                </FarmerLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/farmer/reports"
+            element={
+              <ProtectedRoute allowedPortal="farmer">
+                <FarmerLayout>
+                  <FarmerReports />
                 </FarmerLayout>
               </ProtectedRoute>
             }
