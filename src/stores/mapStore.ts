@@ -49,9 +49,9 @@ interface MapState {
   clearError: () => void;
 }
 
-// Default center on Kenya (Western region - sugarcane belt)
-const DEFAULT_CENTER: [number, number] = [34.75, -0.09];
-const DEFAULT_ZOOM = 10;
+// Default center on Mumias/Kakamega region (sugarcane belt)
+const DEFAULT_CENTER: [number, number] = [34.68, 0.41];
+const DEFAULT_ZOOM = 13;
 
 export const useMapStore = create<MapState>((set, get) => ({
   // Initial state

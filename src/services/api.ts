@@ -9,6 +9,9 @@ const API_URLS = {
   ai: 'http://localhost:8084',
 } as const;
 
+// Default client ID for multi-tenant support
+const DEFAULT_CLIENT_ID = '22222222-2222-2222-2222-222222222222';
+
 // Create axios instance factory
 const createApiInstance = (baseURL: string): AxiosInstance => {
   const instance = axios.create({
@@ -19,13 +22,15 @@ const createApiInstance = (baseURL: string): AxiosInstance => {
     },
   });
 
-  // Request interceptor - add auth token
+  // Request interceptor - add auth token and client ID
   instance.interceptors.request.use(
     (config) => {
       const { tokens } = useAuthStore.getState();
       if (tokens?.accessToken) {
         config.headers.Authorization = `Bearer ${tokens.accessToken}`;
       }
+      // Add X-Client-ID header for multi-tenant support
+      config.headers['X-Client-ID'] = DEFAULT_CLIENT_ID;
       return config;
     },
     (error) => Promise.reject(error)

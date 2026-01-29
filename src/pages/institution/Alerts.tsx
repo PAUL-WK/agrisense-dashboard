@@ -101,10 +101,10 @@ const InstitutionAlerts = () => {
   };
 
   const statsDisplay = [
-    { label: 'Critical', value: counts.critical, color: 'text-destructive' },
-    { label: 'Warning', value: counts.warning, color: 'text-warning' },
-    { label: 'Info', value: counts.info, color: 'text-info' },
-    { label: 'Resolved', value: counts.resolved, color: 'text-success' },
+    { label: 'Critical', value: counts?.critical ?? 0, color: 'text-destructive' },
+    { label: 'Warning', value: counts?.warning ?? 0, color: 'text-warning' },
+    { label: 'Info', value: counts?.info ?? 0, color: 'text-info' },
+    { label: 'Resolved', value: counts?.resolved ?? 0, color: 'text-success' },
   ];
 
   return (
@@ -195,7 +195,7 @@ const InstitutionAlerts = () => {
                       </TableCell>
                       <TableCell>{alert.parcelName || 'N/A'}</TableCell>
                       <TableCell>{alert.farmerName || 'N/A'}</TableCell>
-                      <TableCell className="capitalize">{alert.category.toLowerCase().replace('_', ' ')}</TableCell>
+                      <TableCell className="capitalize">{alert.category?.toLowerCase().replace('_', ' ') ?? 'N/A'}</TableCell>
                       <TableCell>
                         <StatusBadge
                           status={alert.status === 'RESOLVED' ? 'success' : alert.status === 'ACKNOWLEDGED' ? 'warning' : 'danger'}

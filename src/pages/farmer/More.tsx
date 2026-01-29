@@ -92,7 +92,7 @@ const FarmerMore = () => {
 
       {/* App Version */}
       <p className="text-center text-xs text-muted-foreground pt-4">
-        SugarSense v1.0.0
+        Agri-Sense v1.0.0
       </p>
     </div>
   );

@@ -59,9 +59,9 @@ const InstitutionDashboard = () => {
   ];
 
   const alertData = alertDistribution.length > 0 ? alertDistribution : [
-    { name: 'Critical', value: alertCounts.critical || 12, color: 'hsl(var(--destructive))' },
-    { name: 'Warning', value: alertCounts.warning || 28, color: 'hsl(var(--warning))' },
-    { name: 'Normal', value: (alertCounts.total - alertCounts.critical - alertCounts.warning) || 160, color: 'hsl(var(--success))' },
+    { name: 'Critical', value: alertCounts?.critical ?? 12, color: 'hsl(var(--destructive))' },
+    { name: 'Warning', value: alertCounts?.warning ?? 28, color: 'hsl(var(--warning))' },
+    { name: 'Normal', value: ((alertCounts?.total ?? 0) - (alertCounts?.critical ?? 0) - (alertCounts?.warning ?? 0)) || 160, color: 'hsl(var(--success))' },
   ];
 
   const yieldData = yieldDistribution.length > 0 ? yieldDistribution : [

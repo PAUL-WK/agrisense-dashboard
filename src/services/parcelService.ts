@@ -8,57 +8,57 @@ import {
   PaginatedResponse
 } from '@/types';
 
-// Backend parcel response format
+// Backend parcel response format (matches actual API response)
 interface BackendParcel {
   id: string;
   parcelCode: string;
-  name: string;
+  parcelName?: string;
   farmerId: string;
   farmerName?: string;
-  farmer?: {
-    id: string;
-    firstName: string;
-    lastName: string;
-  };
-  area: number;
-  county: string;
-  subCounty: string;
-  variety: string;
-  plantingDate: string;
+  farmerPhone?: string;
+  areaHectares?: number;
+  county?: string;
+  subCounty?: string;
+  ward?: string;
+  varietyName?: string;
+  varietyCode?: string;
+  plantingDate?: string;
   expectedHarvestDate?: string;
-  healthScore?: number;
-  status: string;
-  contractStatus?: string;
-  geometry?: {
+  isActive?: boolean;
+  contractNumber?: string;
+  boundaryGeojson?: {
     type: string;
     coordinates: number[] | number[][] | number[][][];
   };
+  centroidGeojson?: {
+    type: string;
+    coordinates: number[];
+  };
   dateCreated: string;
-  dateModified?: string;
 }
 
 function transformParcel(data: BackendParcel): Parcel {
-  const farmerName = data.farmerName ||
-    (data.farmer ? `${data.farmer.firstName} ${data.farmer.lastName}` : 'Unknown');
+  // Derive status from isActive boolean
+  const status = data.isActive === false ? 'DORMANT' : 'ACTIVE';
 
   return {
     id: data.id,
-    code: data.parcelCode,
-    name: data.name,
-    farmerId: data.farmerId || data.farmer?.id || '',
-    farmerName,
-    area: data.area,
-    county: data.county,
-    subCounty: data.subCounty,
-    variety: data.variety,
-    plantingDate: data.plantingDate,
+    code: data.parcelCode || '',
+    name: data.parcelName || '',
+    farmerId: data.farmerId || '',
+    farmerName: data.farmerName || 'Unknown',
+    area: data.areaHectares ?? 0,
+    county: data.county || '',
+    subCounty: data.subCounty || '',
+    variety: data.varietyName || data.varietyCode || 'N/A',
+    plantingDate: data.plantingDate || '',
     expectedHarvest: data.expectedHarvestDate || '',
-    healthScore: data.healthScore || 0,
-    status: (data.status as 'ACTIVE' | 'DORMANT' | 'HARVESTED') || 'ACTIVE',
-    contractStatus: (data.contractStatus as 'UNDER_CONTRACT' | 'NOT_CONTRACTED') || 'NOT_CONTRACTED',
-    geometry: data.geometry,
+    healthScore: 0, // Not provided by backend yet
+    status: status as 'ACTIVE' | 'DORMANT' | 'HARVESTED',
+    contractStatus: data.contractNumber ? 'UNDER_CONTRACT' : 'NOT_CONTRACTED',
+    geometry: data.boundaryGeojson,
     createdAt: data.dateCreated,
-    updatedAt: data.dateModified || data.dateCreated,
+    updatedAt: data.dateCreated,
   };
 }
 
@@ -71,14 +71,14 @@ export const parcelService = {
       const response = await dbApi.get<ApiResponseWrapper<ApiPageResponse<BackendParcel>>>(
         `/v1/parcels?${params}`
       );
-      const pageData = response.data.data;
+      const pageData = response?.data?.data;
 
       return {
-        data: pageData.content.map(transformParcel),
-        total: pageData.totalElements,
-        page: pageData.number,
-        pageSize: pageData.size,
-        totalPages: pageData.totalPages,
+        data: pageData?.content?.map(transformParcel) ?? [],
+        total: pageData?.totalElements ?? 0,
+        page: pageData?.number ?? 0,
+        pageSize: pageData?.size ?? size,
+        totalPages: pageData?.totalPages ?? 0,
       };
     } catch (error) {
       throw new Error(handleApiError(error));
@@ -105,14 +105,14 @@ export const parcelService = {
       const response = await dbApi.get<ApiResponseWrapper<ApiPageResponse<BackendParcel>>>(
         `/v1/parcels?${params}`
       );
-      const pageData = response.data.data;
+      const pageData = response?.data?.data;
 
       return {
-        data: pageData.content.map(transformParcel),
-        total: pageData.totalElements,
-        page: pageData.number,
-        pageSize: pageData.size,
-        totalPages: pageData.totalPages,
+        data: pageData?.content?.map(transformParcel) ?? [],
+        total: pageData?.totalElements ?? 0,
+        page: pageData?.number ?? 0,
+        pageSize: pageData?.size ?? size,
+        totalPages: pageData?.totalPages ?? 0,
       };
     } catch (error) {
       throw new Error(handleApiError(error));
@@ -160,7 +160,14 @@ export const parcelService = {
         withAlerts: number;
         underContract: number;
       }>>('/v1/parcels/stats');
-      return response.data.data;
+      const data = response?.data?.data;
+      return {
+        total: data?.total ?? 0,
+        totalArea: data?.totalArea ?? 0,
+        active: data?.active ?? 0,
+        withAlerts: data?.withAlerts ?? 0,
+        underContract: data?.underContract ?? 0,
+      };
     } catch (error) {
       // Return defaults if stats endpoint not available
       return { total: 0, totalArea: 0, active: 0, withAlerts: 0, underContract: 0 };

@@ -34,10 +34,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 // Mock users data
 const mockUsers = [
-  { id: '1', firstName: 'John', lastName: 'Admin', email: 'john@sugarsense.com', role: 'ADMIN', status: 'ACTIVE', lastLogin: '2024-03-15' },
-  { id: '2', firstName: 'Mary', lastName: 'Agronomist', email: 'mary@sugarsense.com', role: 'AGRONOMIST', status: 'ACTIVE', lastLogin: '2024-03-14' },
-  { id: '3', firstName: 'Peter', lastName: 'Manager', email: 'peter@sugarsense.com', role: 'MANAGER', status: 'ACTIVE', lastLogin: '2024-03-10' },
-  { id: '4', firstName: 'Sarah', lastName: 'Field', email: 'sarah@sugarsense.com', role: 'AGRONOMIST', status: 'INACTIVE', lastLogin: '2024-02-28' },
+  { id: '1', firstName: 'John', lastName: 'Admin', email: 'john@agrisense.com', role: 'ADMIN', status: 'ACTIVE', lastLogin: '2024-03-15' },
+  { id: '2', firstName: 'Mary', lastName: 'Agronomist', email: 'mary@agrisense.com', role: 'AGRONOMIST', status: 'ACTIVE', lastLogin: '2024-03-14' },
+  { id: '3', firstName: 'Peter', lastName: 'Manager', email: 'peter@agrisense.com', role: 'MANAGER', status: 'ACTIVE', lastLogin: '2024-03-10' },
+  { id: '4', firstName: 'Sarah', lastName: 'Field', email: 'sarah@agrisense.com', role: 'AGRONOMIST', status: 'INACTIVE', lastLogin: '2024-02-28' },
 ];
 
 const roles = [

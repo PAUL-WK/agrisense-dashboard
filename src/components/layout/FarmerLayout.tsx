@@ -13,7 +13,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-  Leaf,
   LayoutDashboard,
   Map,
   LandPlot,
@@ -67,10 +66,8 @@ export const FarmerLayout = ({ children }: FarmerLayoutProps) => {
         {/* Logo */}
         <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
           <Link to="/farmer" className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center">
-              <Leaf className="w-5 h-5 text-sidebar-primary-foreground" />
-            </div>
-            <span className="font-semibold text-lg">SugarSense</span>
+            <img src="/favicon.png" alt="Agri-Sense" className="w-8 h-8" />
+            <span className="font-semibold text-lg">Agri-Sense</span>
           </Link>
         </div>
 

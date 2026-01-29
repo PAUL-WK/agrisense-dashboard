@@ -182,23 +182,16 @@ export const MapContainer = ({
 
     map.addLayer(vectorLayer);
 
-    // Fit to parcels extent if available
+    // Fit to parcels extent if available - zoom to show all parcels
     if (features.length > 0) {
       const extent = vectorSource.getExtent();
-      map.getView().fit(extent, { padding: [50, 50, 50, 50], maxZoom: 15 });
+      map.getView().fit(extent, {
+        padding: [50, 50, 50, 50],
+        maxZoom: 16,
+        duration: 500
+      });
     }
   }, [parcels]);
-
-  // Update view when center/zoom changes
-  useEffect(() => {
-    if (!mapInstanceRef.current) return;
-    const view = mapInstanceRef.current.getView();
-    view.animate({
-      center: fromLonLat(center),
-      zoom: zoom,
-      duration: 300,
-    });
-  }, [center, zoom]);
 
   return (
     <div className={`relative w-full h-full ${className}`}>

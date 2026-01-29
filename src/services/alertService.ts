@@ -65,14 +65,14 @@ export const alertService = {
       const response = await accountsApi.get<ApiResponseWrapper<ApiPageResponse<BackendAlert>>>(
         `/v1/alerts?${params}`
       );
-      const pageData = response.data.data;
+      const pageData = response?.data?.data;
 
       return {
-        data: pageData.content.map(transformAlert),
-        total: pageData.totalElements,
-        page: pageData.number,
-        pageSize: pageData.size,
-        totalPages: pageData.totalPages,
+        data: pageData?.content?.map(transformAlert) ?? [],
+        total: pageData?.totalElements ?? 0,
+        page: pageData?.number ?? 0,
+        pageSize: pageData?.size ?? size,
+        totalPages: pageData?.totalPages ?? 0,
       };
     } catch (error) {
       throw new Error(handleApiError(error));
@@ -127,7 +127,15 @@ export const alertService = {
         active: number;
         resolved: number;
       }>>('/v1/alerts/counts');
-      return response.data.data;
+      const data = response?.data?.data;
+      return {
+        total: data?.total ?? 0,
+        critical: data?.critical ?? 0,
+        warning: data?.warning ?? 0,
+        info: data?.info ?? 0,
+        active: data?.active ?? 0,
+        resolved: data?.resolved ?? 0,
+      };
     } catch (error) {
       // Return defaults if endpoint not available
       return { total: 0, critical: 0, warning: 0, info: 0, active: 0, resolved: 0 };

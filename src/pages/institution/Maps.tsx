@@ -6,27 +6,36 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MapContainer, LayerPanel, BasemapSwitcher } from '@/components/maps';
 import { useMapStore } from '@/stores/mapStore';
-import { useParcelStore } from '@/stores/parcelStore';
 import { Parcel } from '@/types';
 import { useToast } from '@/hooks/use-toast';
+import { parcelService } from '@/services/parcelService';
 
 const InstitutionMaps = () => {
   const { toast } = useToast();
   const { loadBasemaps } = useMapStore();
-  const { parcels, isLoading, error, fetchParcels } = useParcelStore();
   const [allParcels, setAllParcels] = useState<Parcel[]>([]);
   const [selectedParcel, setSelectedParcel] = useState<Parcel | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     loadBasemaps();
-    // Fetch all parcels for the map
-    fetchParcels(0);
-  }, [loadBasemaps, fetchParcels]);
-
-  // Combine parcels from multiple pages if needed
-  useEffect(() => {
-    setAllParcels(parcels);
-  }, [parcels]);
+    // Fetch ALL parcels for the map (with larger page size)
+    const fetchAllParcels = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        // Fetch with large page size to get all parcels
+        const response = await parcelService.getAll(0, 1000);
+        setAllParcels(response.data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to fetch parcels');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchAllParcels();
+  }, [loadBasemaps]);
 
   useEffect(() => {
     if (error) {
