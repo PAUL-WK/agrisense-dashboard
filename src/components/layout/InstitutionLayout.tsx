@@ -212,7 +212,10 @@ export const InstitutionLayout = ({ children }: InstitutionLayoutProps) => {
         </header>
 
         {/* Page Content */}
-        <main className="p-6">
+        <main className={cn(
+          // Remove padding for full-screen map canvas pages
+          location.pathname.match(/^\/institution\/maps\/[^/]+$/) ? '' : 'p-6'
+        )}>
           {children}
         </main>
       </div>

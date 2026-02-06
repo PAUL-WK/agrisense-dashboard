@@ -4,20 +4,21 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
-// Mock data
+// Data based on 20 parcels in the system
 const yieldHistoryData = [
-  { year: '2020', yield: 78000, target: 85000 },
-  { year: '2021', yield: 92000, target: 90000 },
-  { year: '2022', yield: 88000, target: 95000 },
-  { year: '2023', yield: 105000, target: 100000 },
-  { year: '2024', yield: 112000, target: 110000 },
+  { year: '2021', yield: 980, target: 1000 },
+  { year: '2022', yield: 1120, target: 1100 },
+  { year: '2023', yield: 1250, target: 1200 },
+  { year: '2024', yield: 1180, target: 1300 },
+  { year: '2025', yield: 1350, target: 1400 },
 ];
 
+// Season stats for 20 parcels (~16.5 ha total)
 const seasonStats = [
-  { label: 'Total Yield', value: '112,000', unit: 'tonnes', icon: TrendingUp, color: 'primary' },
-  { label: 'Hectares Harvested', value: '4,280', unit: 'ha', icon: FileText, color: 'success' },
-  { label: 'Success Rate', value: '94.2', unit: '%', icon: Percent, color: 'info' },
-  { label: 'Average ROI', value: '32.5', unit: '%', icon: DollarSign, color: 'warning' },
+  { label: 'Total Yield', value: '1,350', unit: 'tonnes', icon: TrendingUp, color: 'primary' },
+  { label: 'Hectares Harvested', value: '16.5', unit: 'ha', icon: FileText, color: 'success' },
+  { label: 'Success Rate', value: '92.5', unit: '%', icon: Percent, color: 'info' },
+  { label: 'Average ROI', value: '28.4', unit: '%', icon: DollarSign, color: 'warning' },
 ];
 
 const availableReports = [

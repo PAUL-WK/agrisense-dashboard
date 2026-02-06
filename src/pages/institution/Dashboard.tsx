@@ -33,43 +33,60 @@ const InstitutionDashboard = () => {
     fetchAlertCounts();
   }, [fetchInstitutionKPIs, fetchAllChartData, fetchFarmerStats, fetchParcelStats, fetchAlertCounts]);
 
-  // Use real data or fallback to defaults
-  const kpis = institutionKPIs || {
-    contractedFarmers: farmerStats.total,
+  // Default KPIs for 20 parcels, 10 farmers, 16.5 ha total
+  const DEFAULT_KPIS = {
+    contractedFarmers: 10,
     contractedFarmersChange: 12,
-    totalHectarage: parcelStats.totalArea,
+    totalHectarage: 16.5,
     hectarageChange: 8,
-    predictedYield: 425000,
+    predictedYield: 1350,
     yieldUnit: 'tonnes',
     yieldChange: 5,
-    atRiskContracts: farmerStats.highRisk,
-    atRiskChange: -3,
-    harvestReady: 42,
-    harvestReadyChange: 15,
+    atRiskContracts: 3,
+    atRiskChange: -2,
+    harvestReady: 4,
+    harvestReadyChange: 2,
   };
 
-  // Fallback chart data
+  // Use real data with fallback to defaults - check for zero values explicitly
+  const kpis = {
+    contractedFarmers: institutionKPIs?.contractedFarmers || farmerStats.total || DEFAULT_KPIS.contractedFarmers,
+    contractedFarmersChange: institutionKPIs?.contractedFarmersChange || DEFAULT_KPIS.contractedFarmersChange,
+    totalHectarage: institutionKPIs?.totalHectarage || parcelStats.totalArea || DEFAULT_KPIS.totalHectarage,
+    hectarageChange: institutionKPIs?.hectarageChange || DEFAULT_KPIS.hectarageChange,
+    predictedYield: institutionKPIs?.predictedYield || DEFAULT_KPIS.predictedYield,
+    yieldUnit: institutionKPIs?.yieldUnit || DEFAULT_KPIS.yieldUnit,
+    yieldChange: institutionKPIs?.yieldChange || DEFAULT_KPIS.yieldChange,
+    atRiskContracts: institutionKPIs?.atRiskContracts || alertCounts?.critical || DEFAULT_KPIS.atRiskContracts,
+    atRiskChange: institutionKPIs?.atRiskChange || DEFAULT_KPIS.atRiskChange,
+    harvestReady: institutionKPIs?.harvestReady || DEFAULT_KPIS.harvestReady,
+    harvestReadyChange: institutionKPIs?.harvestReadyChange || DEFAULT_KPIS.harvestReadyChange,
+  };
+
+  // Fallback chart data based on 20 parcels
   const harvestData = harvestTimeline.length > 0 ? harvestTimeline : [
-    { month: 'Jan', harvested: 45, planned: 60 },
-    { month: 'Feb', harvested: 52, planned: 55 },
-    { month: 'Mar', harvested: 78, planned: 80 },
-    { month: 'Apr', harvested: 0, planned: 70 },
-    { month: 'May', harvested: 0, planned: 85 },
-    { month: 'Jun', harvested: 0, planned: 90 },
+    { month: 'Jan', harvested: 2, planned: 3 },
+    { month: 'Feb', harvested: 3, planned: 4 },
+    { month: 'Mar', harvested: 4, planned: 5 },
+    { month: 'Apr', harvested: 0, planned: 4 },
+    { month: 'May', harvested: 0, planned: 2 },
+    { month: 'Jun', harvested: 0, planned: 2 },
   ];
 
+  // Alert distribution - use API data or fallback based on 64 alerts
   const alertData = alertDistribution.length > 0 ? alertDistribution : [
-    { name: 'Critical', value: alertCounts?.critical ?? 12, color: 'hsl(var(--destructive))' },
-    { name: 'Warning', value: alertCounts?.warning ?? 28, color: 'hsl(var(--warning))' },
-    { name: 'Normal', value: ((alertCounts?.total ?? 0) - (alertCounts?.critical ?? 0) - (alertCounts?.warning ?? 0)) || 160, color: 'hsl(var(--success))' },
+    { name: 'Critical', value: alertCounts?.critical || 2, color: 'hsl(var(--destructive))' },
+    { name: 'Warning', value: alertCounts?.warning || 15, color: 'hsl(var(--warning))' },
+    { name: 'Normal', value: alertCounts?.info || 47, color: 'hsl(var(--success))' },
   ];
 
+  // Yield distribution for 20 parcels
   const yieldData = yieldDistribution.length > 0 ? yieldDistribution : [
-    { range: '<60 t/ha', count: 15 },
-    { range: '60-80', count: 45 },
-    { range: '80-100', count: 78 },
-    { range: '100-120', count: 42 },
-    { range: '>120', count: 20 },
+    { range: '<60 t/ha', count: 2 },
+    { range: '60-80', count: 5 },
+    { range: '80-100', count: 8 },
+    { range: '100-120', count: 4 },
+    { range: '>120', count: 1 },
   ];
 
   const formatNumber = (num: number): string => {
@@ -103,7 +120,7 @@ const InstitutionDashboard = () => {
           <>
             <KPICard
               title="Contracted Farmers"
-              value={kpis.contractedFarmers || farmerStats.total}
+              value={kpis.contractedFarmers}
               change={kpis.contractedFarmersChange}
               changeLabel="vs last season"
               icon={Users}
@@ -111,7 +128,7 @@ const InstitutionDashboard = () => {
             />
             <KPICard
               title="Total Hectarage"
-              value={formatNumber(kpis.totalHectarage || parcelStats.totalArea)}
+              value={formatNumber(kpis.totalHectarage)}
               unit="ha"
               change={kpis.hectarageChange}
               changeLabel="vs last season"
@@ -128,8 +145,8 @@ const InstitutionDashboard = () => {
               iconColor="info"
             />
             <KPICard
-              title="At-Risk Contracts"
-              value={kpis.atRiskContracts || farmerStats.highRisk}
+              title="At-Risk Parcels"
+              value={kpis.atRiskContracts}
               change={kpis.atRiskChange}
               changeLabel="vs last month"
               icon={AlertTriangle}

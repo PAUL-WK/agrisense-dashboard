@@ -51,7 +51,7 @@ const Login = () => {
   return (
     <div className="min-h-screen flex">
       {/* Left Panel - Sugarcane Image */}
-      <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden bg-gradient-to-b from-green-800 to-green-900">
+      <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden bg-[#f0f9fb]">
         {/* Background Image - Contained without stretching */}
         <img
           src="/sugarcane-bg.jpg"
@@ -67,7 +67,7 @@ const Login = () => {
               <img src="/favicon.png" alt="Agri-Sense" className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[#1a3a5c] text-xl font-bold tracking-wide drop-shadow-sm">Geospears</span>
+              <span className="text-[#1a3a5c] text-xl font-bold tracking-wide drop-shadow-sm">AGRI-SENSE</span>
               <span className="block text-[#1a3a5c]/70 text-[10px] uppercase tracking-widest">Precision Agriculture</span>
             </div>
           </div>
@@ -100,7 +100,7 @@ const Login = () => {
                 <path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" strokeWidth="2"/>
               </svg>
             </div>
-            <span className="text-white text-xl font-bold">Geospears</span>
+            <span className="text-white text-xl font-bold">AGRI-SENSE</span>
           </div>
         </div>
 
@@ -245,7 +245,7 @@ const Login = () => {
 
         {/* Footer */}
         <div className="p-6 flex items-center justify-between text-sm text-gray-500">
-          <p>© {new Date().getFullYear()} Geospears All Rights Reserved.</p>
+          <p>© {new Date().getFullYear()} AGRI-SENSE All Rights Reserved.</p>
           <a href="#" className="flex items-center gap-1 hover:text-[#1a3a5c] transition-colors">
             <HelpCircle className="w-4 h-4" />
             Need help?

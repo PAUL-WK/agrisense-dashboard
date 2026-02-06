@@ -41,18 +41,18 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-// Mock KPI data
+// KPI data based on 20 parcels (4 ready for harvest)
 const harvestKPIs = [
   {
-    title: 'Farmers Ready',
-    value: '485',
+    title: 'Parcels Ready',
+    value: '4',
     icon: Users,
-    trend: { value: 12, isPositive: true },
+    trend: { value: 2, isPositive: true },
     subtitle: 'Ready for harvest',
   },
   {
     title: 'Harvestable Area',
-    value: '8,450',
+    value: '4.2',
     unit: 'ha',
     icon: LandPlot,
     trend: { value: 8, isPositive: true },
@@ -60,7 +60,7 @@ const harvestKPIs = [
   },
   {
     title: 'Predicted Yield',
-    value: '634,500',
+    value: '340',
     unit: 't',
     icon: Package,
     trend: { value: 5, isPositive: true },
@@ -68,39 +68,40 @@ const harvestKPIs = [
   },
   {
     title: 'Transport Required',
-    value: '146',
+    value: '8',
     icon: Truck,
-    subtitle: 'Truck units needed',
+    subtitle: 'Truck trips needed',
   },
 ];
 
-// Mock timeline data
+// Timeline data for 20 parcels harvest schedule
 const timelineData = [
-  { month: "Dec '25", farmers: 312, hectares: 2450, tonnes: 183750, percentage: 35, color: 'bg-green-500' },
-  { month: "Jan '26", farmers: 428, hectares: 3200, tonnes: 240000, percentage: 45, color: 'bg-blue-500' },
-  { month: "Feb '26", farmers: 507, hectares: 2800, tonnes: 210000, percentage: 30, color: 'bg-purple-500' },
+  { month: "Dec '25", parcels: 4, hectares: 4.2, tonnes: 340, percentage: 20, color: 'bg-green-500' },
+  { month: "Jan '26", parcels: 6, hectares: 5.8, tonnes: 470, percentage: 30, color: 'bg-blue-500' },
+  { month: "Feb '26", parcels: 5, hectares: 3.5, tonnes: 285, percentage: 25, color: 'bg-purple-500' },
+  { month: "Mar '26", parcels: 5, hectares: 3.0, tonnes: 255, percentage: 25, color: 'bg-orange-500' },
 ];
 
-// Mock schedule data
+// Schedule data based on 20 parcels - showing parcel codes
 const scheduleData = [
-  { id: '1', week: 'Dec 1 - 7', farmers: 45, tonnes: 12400, trucks: 28, status: 'scheduled', type: 'current' },
-  { id: '2', week: 'Dec 8 - 14', farmers: 52, tonnes: 14200, trucks: 32, status: 'planning', type: 'upcoming' },
-  { id: '3', week: 'Dec 15 - 21', farmers: 61, tonnes: 16800, trucks: 38, status: 'planning', type: 'upcoming' },
-  { id: '4', week: 'Dec 22 - 31', farmers: 78, tonnes: 21500, trucks: 48, status: 'pending', type: 'planned' },
+  { id: '1', week: 'Jan 26 - Feb 1', parcels: 'PRC000024, PRC000060', tonnes: 85, trucks: 2, status: 'scheduled', type: 'current' },
+  { id: '2', week: 'Feb 2 - 8', parcels: 'PRC000101, PRC000131', tonnes: 95, trucks: 2, status: 'planning', type: 'upcoming' },
+  { id: '3', week: 'Feb 9 - 15', parcels: 'PRC000023, PRC000100', tonnes: 160, trucks: 4, status: 'planning', type: 'upcoming' },
+  { id: '4', week: 'Feb 16 - 22', parcels: 'PRC000108, PRC000118', tonnes: 110, trucks: 3, status: 'pending', type: 'planned' },
 ];
 
-// Quick stats data
+// Quick stats data for 20 parcels
 const weekProgress = {
-  completed: 32,
-  total: 45,
-  tonnesCollected: 8840,
-  truckTrips: 156,
+  completed: 2,
+  total: 4,
+  tonnesCollected: 85,
+  truckTrips: 4,
 };
 
 const logistics = {
-  availableTrucks: 42,
-  inTransit: 18,
-  avgTripTime: '2.4 hrs',
+  availableTrucks: 6,
+  inTransit: 2,
+  avgTripTime: '1.8 hrs',
 };
 
 const HarvestPlanning = () => {
@@ -239,13 +240,13 @@ const HarvestPlanning = () => {
                   <div className="flex-1 h-10 bg-muted rounded-lg overflow-hidden">
                     <div
                       className={`h-full ${item.color} flex items-center px-4 text-white text-sm font-medium rounded-lg`}
-                      style={{ width: `${item.percentage}%` }}
+                      style={{ width: `${item.percentage * 2}%` }}
                     >
-                      {item.farmers} farmers
+                      {item.parcels} parcels
                     </div>
                   </div>
                   <div className="w-48 text-sm text-muted-foreground">
-                    {item.hectares.toLocaleString()} ha | {item.tonnes.toLocaleString()} t
+                    {item.hectares} ha | {item.tonnes} t
                   </div>
                 </div>
               </div>
@@ -273,9 +274,9 @@ const HarvestPlanning = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Week</TableHead>
-                <TableHead>Farmers</TableHead>
+                <TableHead>Parcels</TableHead>
                 <TableHead>Est. Tonnes</TableHead>
-                <TableHead>Transport Units</TableHead>
+                <TableHead>Transport</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -292,12 +293,12 @@ const HarvestPlanning = () => {
                         {row.week}
                       </span>
                     </TableCell>
-                    <TableCell>{row.farmers} farmers</TableCell>
+                    <TableCell className="font-mono text-xs">{row.parcels}</TableCell>
                     <TableCell>{row.tonnes.toLocaleString()} t</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2 text-muted-foreground">
                         <Truck className="w-4 h-4" />
-                        {row.trucks} trucks
+                        {row.trucks} trips
                       </div>
                     </TableCell>
                     <TableCell>
@@ -343,15 +344,15 @@ const HarvestPlanning = () => {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-xs">
                     <span className="w-4 h-4 rounded bg-green-500" />
-                    <span className="text-muted-foreground">Ready Now (45 farmers)</span>
+                    <span className="text-muted-foreground">Ready Now (4 parcels)</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs">
                     <span className="w-4 h-4 rounded bg-yellow-500" />
-                    <span className="text-muted-foreground">Next 30 Days (128 farmers)</span>
+                    <span className="text-muted-foreground">Next 30 Days (6 parcels)</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs">
                     <span className="w-4 h-4 rounded bg-blue-400" />
-                    <span className="text-muted-foreground">Next 60 Days (312 farmers)</span>
+                    <span className="text-muted-foreground">Next 60 Days (10 parcels)</span>
                   </div>
                 </div>
               </div>

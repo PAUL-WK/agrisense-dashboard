@@ -15,7 +15,8 @@ import { FarmerLayout } from "@/components/layout/FarmerLayout";
 
 // Institution Pages
 import InstitutionDashboard from "@/pages/institution/Dashboard";
-import InstitutionMaps from "@/pages/institution/Maps";
+import MapsList from "@/pages/institution/MapsList";
+import MapCanvas from "@/pages/institution/MapCanvas";
 import Parcels from "@/pages/institution/land/Parcels";
 import Farmers from "@/pages/institution/land/Farmers";
 import InstitutionAlerts from "@/pages/institution/Alerts";
@@ -79,7 +80,17 @@ const App = () => (
             element={
               <ProtectedRoute allowedPortal="institution">
                 <InstitutionLayout>
-                  <InstitutionMaps />
+                  <MapsList />
+                </InstitutionLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/institution/maps/:id"
+            element={
+              <ProtectedRoute allowedPortal="institution">
+                <InstitutionLayout>
+                  <MapCanvas />
                 </InstitutionLayout>
               </ProtectedRoute>
             }

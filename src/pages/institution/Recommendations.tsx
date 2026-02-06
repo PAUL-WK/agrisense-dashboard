@@ -10,19 +10,19 @@ import { useAnalyticsStore } from '@/stores/analyticsStore';
 import { Recommendation } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 
-// Mock recommendations for when API is not available
+// Mock recommendations based on the 20 parcels in the system
 const mockRecommendations: Recommendation[] = [
   {
     id: '1',
     category: 'IRRIGATION',
     priority: 'HIGH',
     title: 'Increase irrigation in Western Zone',
-    description: 'Satellite imagery shows soil moisture levels dropping below optimal thresholds in the western parcels. Immediate action recommended.',
-    affectedParcels: ['P001', 'P002', 'P005'],
+    description: 'Satellite imagery shows soil moisture levels dropping below optimal thresholds in parcels PRC000026 and PRC000119. Immediate action recommended.',
+    affectedParcels: ['PRC000026', 'PRC000119', 'PRC000078'],
     expectedBenefit: 'Prevent 15-20% yield loss in affected areas',
     scientificBasis: 'Based on NDWI analysis and soil moisture sensor data',
     steps: ['Increase irrigation frequency to twice daily', 'Monitor soil moisture levels', 'Install drip irrigation for efficient water use'],
-    costBenefit: { cost: 50000, benefit: 250000 },
+    costBenefit: { cost: 15000, benefit: 75000 },
     createdAt: new Date().toISOString(),
   },
   {
@@ -30,12 +30,12 @@ const mockRecommendations: Recommendation[] = [
     category: 'FERTILIZER',
     priority: 'MEDIUM',
     title: 'Nitrogen supplementation needed',
-    description: 'Spectral analysis indicates nitrogen deficiency in 12 parcels. Recommended application of urea fertilizer.',
-    affectedParcels: ['P003', 'P008', 'P012', 'P015'],
+    description: 'Spectral analysis indicates nitrogen deficiency in 5 parcels. Recommended application of urea fertilizer.',
+    affectedParcels: ['PRC000025', 'PRC000057', 'PRC000141', 'PRC000146', 'PRC000070'],
     expectedBenefit: 'Estimated 10% yield improvement',
     scientificBasis: 'NDVI analysis showing yellowing patterns consistent with N deficiency',
     steps: ['Apply 25kg/ha urea', 'Schedule follow-up soil test in 2 weeks'],
-    costBenefit: { cost: 35000, benefit: 180000 },
+    costBenefit: { cost: 12000, benefit: 60000 },
     createdAt: new Date().toISOString(),
   },
   {
@@ -43,12 +43,12 @@ const mockRecommendations: Recommendation[] = [
     category: 'PEST_MANAGEMENT',
     priority: 'HIGH',
     title: 'Stem borer outbreak risk',
-    description: 'Weather conditions favor stem borer proliferation. Preventive measures recommended for at-risk parcels.',
-    affectedParcels: ['P004', 'P007', 'P011'],
+    description: 'Weather conditions favor stem borer proliferation. Preventive measures recommended for at-risk parcels in Mumias area.',
+    affectedParcels: ['PRC000003', 'PRC000010', 'PRC000137'],
     expectedBenefit: 'Prevent potential 30% crop damage',
     scientificBasis: 'Based on pest prediction model and historical outbreak data',
     steps: ['Apply recommended insecticide', 'Set up pheromone traps', 'Schedule weekly monitoring'],
-    costBenefit: { cost: 45000, benefit: 320000 },
+    costBenefit: { cost: 8000, benefit: 45000 },
     createdAt: new Date().toISOString(),
   },
   {
@@ -56,8 +56,8 @@ const mockRecommendations: Recommendation[] = [
     category: 'HARVESTING',
     priority: 'MEDIUM',
     title: 'Optimal harvest window approaching',
-    description: '8 parcels have reached optimal sugar content levels. Schedule harvest within the next 2-3 weeks for best results.',
-    affectedParcels: ['P006', 'P009', 'P010', 'P013', 'P014', 'P016', 'P018', 'P020'],
+    description: '4 parcels have reached optimal sugar content levels. Schedule harvest within the next 2-3 weeks for best results.',
+    affectedParcels: ['PRC000024', 'PRC000060', 'PRC000101', 'PRC000131'],
     expectedBenefit: 'Maximize sugar recovery by 5-8%',
     scientificBasis: 'Brix readings average 18.5% across affected parcels',
     steps: ['Coordinate with mill for transport', 'Prepare harvest schedule', 'Arrange labor and equipment'],
