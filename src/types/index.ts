@@ -81,6 +81,36 @@ export interface Parcel {
   updatedAt: string;
 }
 
+// Vegetation Index Types (from EO Processor)
+export interface VegetationIndices {
+  id: string;
+  parcelId: string;
+  analysisDate: string;
+  ndviMean: number | null;
+  ndviMin: number | null;
+  ndviMax: number | null;
+  ndviMedian: number | null;
+  eviMean: number | null;
+  saviMean: number | null;
+  msaviMean: number | null;
+  gndviMean: number | null;
+  ndmiMean: number | null;
+  ndwiMean: number | null;
+  bsiMean: number | null;
+  cgiMean: number | null;
+  ndreMean: number | null;
+  laiValue: number | null;
+  lstValue: number | null;
+  precipitationMm: number | null;
+  windSpeed: number | null;
+  humidityPercent: number | null;
+  imageCount: number | null;
+  cloudCoverPercent: number | null;
+  dataSource: string | null;
+  satellite: string | null;
+  createdAt: string;
+}
+
 // Alert Types
 export type AlertSeverity = 'CRITICAL' | 'WARNING' | 'INFO';
 export type AlertStatus = 'ACTIVE' | 'RESOLVED' | 'ACKNOWLEDGED';

@@ -1,4 +1,5 @@
 import { dbApi, handleApiError } from './api';
+import { indicesService } from './indicesService';
 import {
   Parcel,
   ApiResponseWrapper,
@@ -37,7 +38,7 @@ interface BackendParcel {
   dateCreated: string;
 }
 
-function transformParcel(data: BackendParcel): Parcel {
+function transformParcel(data: BackendParcel, healthScore = 0): Parcel {
   // Derive status from isActive boolean
   const status = data.isActive === false ? 'DORMANT' : 'ACTIVE';
 
@@ -53,13 +54,33 @@ function transformParcel(data: BackendParcel): Parcel {
     variety: data.varietyName || data.varietyCode || 'N/A',
     plantingDate: data.plantingDate || '',
     expectedHarvest: data.expectedHarvestDate || '',
-    healthScore: 0, // Not provided by backend yet
+    healthScore,
     status: status as 'ACTIVE' | 'DORMANT' | 'HARVESTED',
     contractStatus: data.contractNumber ? 'UNDER_CONTRACT' : 'NOT_CONTRACTED',
     geometry: data.boundaryGeojson,
     createdAt: data.dateCreated,
     updatedAt: data.dateCreated,
   };
+}
+
+/** Fetch latest indices for parcels and enrich with health scores */
+async function enrichParcelsWithHealth(backendParcels: BackendParcel[]): Promise<Parcel[]> {
+  const parcels = backendParcels.map(p => transformParcel(p));
+
+  // Fetch health scores in parallel (fire-and-forget failures)
+  const healthPromises = parcels.map(async (parcel) => {
+    try {
+      const latest = await indicesService.getLatest(parcel.id);
+      if (latest) {
+        parcel.healthScore = indicesService.deriveHealthScore(latest.ndviMean);
+      }
+    } catch {
+      // Silently skip — health score stays 0
+    }
+  });
+
+  await Promise.allSettled(healthPromises);
+  return parcels;
 }
 
 export const parcelService = {
@@ -73,8 +94,9 @@ export const parcelService = {
       );
       const pageData = response?.data?.data;
 
+      const enrichedParcels = await enrichParcelsWithHealth(pageData?.content ?? []);
       return {
-        data: pageData?.content?.map(transformParcel) ?? [],
+        data: enrichedParcels,
         total: pageData?.totalElements ?? 0,
         page: pageData?.number ?? 0,
         pageSize: pageData?.size ?? size,
@@ -88,7 +110,16 @@ export const parcelService = {
   async getById(id: string): Promise<Parcel> {
     try {
       const response = await dbApi.get<ApiResponseWrapper<BackendParcel>>(`/v1/parcels/${id}`);
-      return transformParcel(response.data.data);
+      const parcel = transformParcel(response.data.data);
+      try {
+        const latest = await indicesService.getLatest(parcel.id);
+        if (latest) {
+          parcel.healthScore = indicesService.deriveHealthScore(latest.ndviMean);
+        }
+      } catch {
+        // Health score stays 0
+      }
+      return parcel;
     } catch (error) {
       throw new Error(handleApiError(error));
     }
@@ -106,9 +137,10 @@ export const parcelService = {
         `/v1/parcels?${params}`
       );
       const pageData = response?.data?.data;
+      const enrichedParcels = await enrichParcelsWithHealth(pageData?.content ?? []);
 
       return {
-        data: pageData?.content?.map(transformParcel) ?? [],
+        data: enrichedParcels,
         total: pageData?.totalElements ?? 0,
         page: pageData?.number ?? 0,
         pageSize: pageData?.size ?? size,
@@ -177,7 +209,7 @@ export const parcelService = {
   async getAllWithGeometry(): Promise<Parcel[]> {
     try {
       const response = await dbApi.get<ApiResponseWrapper<BackendParcel[]>>('/v1/parcels/geojson');
-      return response.data.data.map(transformParcel);
+      return enrichParcelsWithHealth(response.data.data);
     } catch (error) {
       throw new Error(handleApiError(error));
     }

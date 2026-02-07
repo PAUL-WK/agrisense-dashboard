@@ -7,6 +7,7 @@ const API_URLS = {
   gis: 'http://localhost:8082',
   db: 'http://localhost:8083',
   ai: 'http://localhost:8084',
+  eoProcessor: 'http://localhost:8087',
 } as const;
 
 // Default client ID for multi-tenant support
@@ -73,6 +74,7 @@ export const accountsApi = createApiInstance(API_URLS.accounts);
 export const gisApi = createApiInstance(API_URLS.gis);
 export const dbApi = createApiInstance(API_URLS.db);
 export const aiApi = createApiInstance(API_URLS.ai);
+export const eoProcessorApi = createApiInstance(API_URLS.eoProcessor);
 
 // Generic error handler
 export const handleApiError = (error: unknown): string => {
