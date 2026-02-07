@@ -1,13 +1,13 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosError } from 'axios';
 import { useAuthStore } from '@/stores/authStore';
 
-// API Base URLs - Local Docker development
+// API Base URLs - uses env vars for production, falls back to localhost for local dev
 const API_URLS = {
-  accounts: 'http://localhost:8081',
-  gis: 'http://localhost:8082',
-  db: 'http://localhost:8083',
-  ai: 'http://localhost:8084',
-  eoProcessor: 'http://localhost:8087',
+  accounts: import.meta.env.VITE_ACCOUNTS_API_URL || 'http://localhost:8081',
+  gis: import.meta.env.VITE_GIS_API_URL || 'http://localhost:8082',
+  db: import.meta.env.VITE_DB_API_URL || 'http://localhost:8083',
+  ai: import.meta.env.VITE_AI_API_URL || 'http://localhost:8084',
+  eoProcessor: import.meta.env.VITE_EO_PROCESSOR_API_URL || 'http://localhost:8087',
 } as const;
 
 // Default client ID for multi-tenant support
