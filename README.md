@@ -1,73 +1,62 @@
-# Welcome to your Lovable project
+# AgriSense Dashboard
 
-## Project info
+Web dashboard for **AgriSense**, a satellite-based sugarcane monitoring platform for smallholder farms in Western Kenya, built by Geo-Spear. It turns Sentinel-2 vegetation indices into field-level views, alerts and recommendations for sugar mills and the farmers who supply them.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+> **Status:** prototype front end. It talks to the AgriSense back-end services (accounts, GIS data, database, AI models and Earth-observation processing) deployed on Render.
 
-## How can I edit this code?
+## Two portals
 
-There are several ways of editing your application.
+**Institution portal** (desktop-first, for mills and extension teams)
+- Dashboard with KPIs across farmers and parcels
+- Land management: farmers and parcels
+- Maps: parcel layers, basemaps and vegetation-index layers on OpenLayers
+- Alerts, recommendations and harvest planning
+- Reports, users and settings
 
-**Use Lovable**
+**Farmer portal** (mobile-first)
+- Dashboard and field list
+- Field maps
+- Alerts, inputs and reports
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Access is role-based: farmers are routed to the farmer portal; admins and agronomists to the institution portal.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Stack
 
-**Use your preferred IDE**
+React 18 · TypeScript · Vite · Tailwind CSS · shadcn/ui · OpenLayers 10 · TanStack Query · Zustand · Recharts · Vitest
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Project structure
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```
+src/
+  pages/          institution/ and farmer/ portals, login
+  components/     layout, maps (map container, layer panel, basemap switcher), shared UI
+  services/       API clients: auth, farmers, parcels, maps, indices, alerts, analytics
+  stores/         Zustand state stores
+  hooks/, lib/, types/
+```
 
-Follow these steps:
+## Run locally
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install
+cp .env.example .env   # set the back-end service URLs
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Other scripts: `npm run build`, `npm run lint`, `npm test`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Environment variables
 
-**Use GitHub Codespaces**
+| Variable | Service |
+|---|---|
+| `VITE_ACCOUNTS_API_URL` | Authentication and users |
+| `VITE_GIS_API_URL` | GIS data manager (parcels, layers) |
+| `VITE_DB_API_URL` | Database service |
+| `VITE_AI_API_URL` | AI models (anomalies, predictions) |
+| `VITE_EO_PROCESSOR_API_URL` | Earth-observation processing (vegetation indices) |
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Author
 
-## What technologies are used for this project?
+Paul Wainaina Kimani, co-founder, Geo-Spear. [GitHub](https://github.com/PAUL-WK) · [Portfolio](https://paul-wk.github.io/Paul.W.Kimani)
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+The UI was scaffolded with Lovable and developed from there.
